@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Manus-Dexa: mano y brazo robóticos teleoperados por visión. Primer lugar nacional InnoBótica 2026, Robótica Bioinspirada.">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Manus-Dexa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Michroma&display=swap">
+<style>
+/* Plan. Una sola paleta por decisión del cliente: blanco, morado y negro en bandas alternas.
+   Motivo: el chaflán de las placas dorsales del robot (esquinas cortadas), nunca esquinas redondas.
+   Firma: la mano interactiva del inicio, con los µs reales de los 16 servos. Lo demás es sobrio. */
+:root{
+  color-scheme:light;
+  --negro:#0a0710; --negro2:#15101f; --tinta:#17111f; --gris:#5d5568;
+  --blanco:#ffffff; --humo:#f4f0fa; --linea:#d9cfe8; --linea-n:#33284a;
+  --morado:#5a1fb0; --morado-v:#7b35e0; --lila:#b892ff; --lila-s:#d9c6ff;
+  --display:"Michroma","Eurostile","Arial Black",sans-serif;
+  --texto:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+  --ch:14px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--blanco);color:var(--tinta);font-family:var(--texto);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--negro)}
+*{box-sizing:border-box}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding-left:1.2em}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lila);outline-offset:3px}
+.w{max-width:1180px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.banda{padding-block:clamp(64px,9vw,116px);scroll-margin-top:52px}
+.negra{background:var(--negro);color:var(--blanco)}
+.humo{background:var(--humo)}
+.morada{background:var(--morado);color:var(--blanco)}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(23px,3.5vw,40px);line-height:1.24;text-wrap:balance;max-width:22ch}
+h3{font-weight:700;font-size:20px;line-height:1.3}
+.bajada{font-size:clamp(17px,1.7vw,20px);max-width:62ch;margin-top:18px;color:var(--gris)}
+.negra .bajada,.morada .bajada{color:var(--lila-s)}
+.nota{font-size:14px;line-height:1.5;color:var(--gris)}
+.negra .nota,.morada .nota,.inicio .nota{color:var(--lila-s)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.chaflan{clip-path:polygon(var(--ch) 0,100% 0,100% calc(100% - var(--ch)),calc(100% - var(--ch)) 100%,0 100%,0 var(--ch))}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px);align-items:center}
+.arriba{align-items:start}
+.sep{margin-top:clamp(36px,5vw,60px)}
+figcaption{font-size:14px;line-height:1.45;margin-top:10px;color:var(--gris)}
+.negra figcaption,.morada figcaption{color:var(--lila-s)}
+
+/* navegación */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--negro);color:var(--blanco);border-bottom:1px solid var(--linea-n)}
+.nav .w{display:flex;align-items:center;gap:26px;height:52px}
+.nav b{font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.nav nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;font-size:15px;min-width:0}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{text-decoration:none;white-space:nowrap;color:var(--lila-s);padding:14px 0;border-bottom:2px solid transparent}
+.nav nav a:hover,.nav nav a.aqui{color:var(--blanco);border-color:var(--lila)}
+
+/* inicio */
+.inicio{background:var(--negro);color:var(--blanco);padding-block:clamp(26px,4vw,48px) clamp(44px,6vw,72px)}
+.inicio .rejilla{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.inicio h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,5.4vw,66px);line-height:1.1;letter-spacing:-.01em}
+.inicio h1 span{color:var(--lila)}
+.lema{font-size:clamp(19px,2vw,24px);line-height:1.42;margin-top:22px;max-width:30ch;text-wrap:balance}
+.premio{display:inline-flex;gap:16px;align-items:center;margin-top:30px;background:var(--blanco);color:var(--tinta);padding:14px 24px 14px 18px;text-decoration:none}
+.premio strong{font-family:var(--display);font-weight:400;font-size:15px;display:block;line-height:1.3;color:var(--morado)}
+.premio span{font-size:15px;line-height:1.35}
+.premio svg{flex:none}
+.ficha{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 34px;margin-top:34px}
+.ficha dt{font-size:14px;color:var(--lila-s)}
+.ficha dd{font-family:var(--mono);font-weight:600;font-size:22px}
+.lab{min-width:0}
+.lienzo{position:relative;background:radial-gradient(circle at 50% 46%,#2b1650 0,#150d24 56%,var(--negro) 100%);--ch:26px;touch-action:pan-y}
+.lienzo canvas{display:block;width:100%;height:auto;aspect-ratio:1/.92;cursor:grab}
+.lienzo canvas:active{cursor:grabbing}
+.poses{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;color:inherit}
+.btn{background:transparent;border:1px solid var(--lila);padding:8px 15px;cursor:pointer;font-size:15px;line-height:1.2}
+.btn:hover{background:var(--morado);border-color:var(--morado);color:var(--blanco)}
+.btn[aria-pressed="true"]{background:var(--lila);border-color:var(--lila);color:var(--negro);font-weight:600}
+.mandos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px;font-size:14px}
+.mandos label{display:block;color:var(--lila-s)}
+input[type=range]{width:100%;accent-color:var(--lila);margin:6px 0 0}
+.canales{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+.canal{background:var(--negro2);padding:6px 6px 7px;font-family:var(--mono);font-size:11.5px;line-height:1.35;min-width:0}
+.canal i{display:block;height:3px;background:var(--linea-n);margin-top:4px;position:relative}
+.canal i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,50%);background:var(--lila)}
+.canal b{display:block;font-weight:600;font-size:13px}
+.canal span{color:var(--lila-s)}
+
+/* premio */
+.trofeo img{width:100%}
+.visor{position:relative;aspect-ratio:900/1032;background:radial-gradient(circle at 50% 40%,#2b1650 0,#150d24 58%,var(--negro) 100%);--ch:30px}
+.visor model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:var(--lila);--progress-bar-height:3px}
+.visor img{position:absolute;inset:0;height:100%;object-fit:cover}
+.vista{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ceremonia{grid-column:1/-1}
+.ceremonia img{width:100%}
+.vista .btn{min-height:44px;border-color:var(--morado)}
+.vista .btn[aria-pressed="true"]{background:var(--morado);border-color:var(--morado);color:var(--blanco);font-weight:600}
+.lugar{font-family:var(--display);font-size:clamp(34px,6.2vw,76px);line-height:1.08;color:var(--morado);text-wrap:balance}
+.datos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin-top:26px}
+.datos dt{color:var(--gris)}
+.datos dd{font-weight:600}
+.contacto dd{overflow-wrap:anywhere;user-select:all}
+
+/* barra de costo a escala */
+.escala{display:grid;gap:18px;margin-top:36px}
+.escala .fila{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 20px;align-items:center}
+.escala .barra{height:34px;background:var(--morado)}
+.escala .barra.mini{width:max(4px,.577%);background:var(--tinta)}
+.escala .pista{display:flex;align-items:center;gap:12px;min-width:0}
+.escala .val{white-space:nowrap;font-family:var(--mono);font-weight:600}
+.lista3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.lista3 p{margin-top:6px}
+
+/* recorrido */
+.pasos{display:flex;gap:0;margin-top:30px;overflow-x:auto;padding-block:10px 6px;scrollbar-width:thin;scrollbar-color:var(--morado-v) transparent}
+.paso{flex:1 0 118px;background:transparent;border:0;border-top:3px solid var(--linea-n);text-align:left;padding:16px 12px 10px 0;cursor:pointer;font-size:16px;line-height:1.3;color:var(--lila-s);position:relative}
+.paso::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;background:var(--linea-n);--ch:5px;clip-path:polygon(5px 0,100% 0,100% 10px,10px 100%,0 100%,0 5px)}
+.paso small{display:block;font-family:var(--mono);font-size:12px;margin-bottom:4px}
+.paso.hecho{border-color:var(--morado-v)}
+.paso.hecho::before,.paso[aria-selected="true"]::before{background:var(--lila)}
+.paso[aria-selected="true"]{color:var(--blanco);font-weight:600}
+.detalle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;margin-top:22px;background:var(--negro2);padding:clamp(22px,3vw,38px);min-height:210px;align-items:start;--ch:22px}
+.detalle h3{font-size:24px}
+.detalle pre{margin:0;font-family:var(--mono);font-size:14px;line-height:1.65;color:var(--lila-s);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* grados de libertad */
+.gdl{display:flex;gap:4px;margin-top:34px;flex-wrap:wrap}
+.gdl button{flex:1 1 34px;min-width:26px;height:58px;border:0;cursor:pointer;background:var(--c);font-family:var(--mono);font-weight:600;font-size:13px;color:var(--t);--ch:8px}
+.gdl button.apagado{opacity:.22}
+.zonas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:22px}
+.zonas article{border-top:4px solid var(--c);padding-top:12px}
+.zonas .n{font-family:var(--display);font-size:26px;line-height:1.2}
+.zonas p{font-size:16px;line-height:1.5;margin-top:6px}
+
+/* canal de tendón */
+.corte svg{width:100%;height:auto;display:block;background:var(--blanco)}
+.cambio{margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+.tabla{overflow-x:auto;margin-top:26px}
+th,td{text-align:left;padding:11px 18px 11px 0;border-bottom:1px solid var(--linea);vertical-align:top;line-height:1.4}
+th{font-weight:600;color:var(--gris);font-size:15px}
+.negra th,.negra td{border-color:var(--linea-n)}
+.negra th{color:var(--lila-s)}
+td.mono{white-space:nowrap}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.trio img{width:100%;aspect-ratio:4/3.4;object-fit:cover}
+
+/* trama */
+.trama{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.byte{background:var(--negro2);padding:10px 12px;font-family:var(--mono);font-size:19px;font-weight:600;text-align:center;--ch:7px;min-width:58px}
+.byte small{display:block;font-weight:400;font-size:11.5px;color:var(--lila-s);font-family:var(--texto);margin-top:2px}
+.byte.crc{background:var(--morado)}
+.byte.malo{background:var(--blanco);color:var(--negro)}
+.byte.malo small{color:var(--gris)}
+.armar{display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:22px;align-items:end;font-size:15px}
+.armar label{display:block;flex:1 1 200px;min-width:0}
+.veredicto{margin-top:16px;font-weight:600;min-height:1.6em}
+
+/* IA */
+.graf{display:grid;gap:9px;margin-top:26px}
+.graf div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.graf .p{display:flex;gap:10px;align-items:center;min-width:0}
+.graf .p i{height:20px;background:var(--morado);width:var(--w)}
+.graf .letra .p i{background:var(--tinta)}
+.graf b{font-family:var(--mono);font-weight:600}
+.giro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:22px}
+.giro .g{font-family:var(--display);font-size:clamp(25px,3.1vw,40px);line-height:1.2;white-space:nowrap}
+.giro div:last-child .g{color:var(--morado)}
+.red{width:100%;height:auto;display:block;margin-top:24px}
+
+/* interfaz */
+.carro{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:34px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--lila) transparent}
+.carro figure{flex:0 0 min(860px,88%);scroll-snap-align:start}
+.carro img{width:100%}
+
+/* costos */
+.costos{display:grid;gap:12px;margin-top:30px}
+.costos div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:6px 18px;align-items:center}
+.costos .p{display:flex;gap:12px;align-items:center;min-width:0}
+.costos i{height:24px;background:var(--blanco);width:var(--w)}
+.costos b{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:15px}
+.total{font-family:var(--display);font-size:clamp(28px,4.4vw,52px);line-height:1.2;margin-top:30px}
+
+.video{background:#000}
+.video video{width:100%;max-height:78vh;object-fit:cover}
+.hitos{list-style:none;padding:0;margin-top:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.hitos li{border-top:4px solid var(--tinta);padding-top:14px}
+.hitos li:last-child{border-color:var(--morado)}
+.hitos time{font-family:var(--mono);font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.hab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px;margin-top:34px}
+.hab p{margin-top:6px}
+.equipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px;margin-top:28px;padding:0;list-style:none}
+.equipo li{border-top:1px solid var(--linea);padding-top:12px;font-weight:600;line-height:1.35}
+.equipo span{display:block;font-weight:400;color:var(--gris);font-size:15px}
+.final{position:relative;background:var(--blanco);overflow:hidden}
+.final img{width:100%;max-height:74vh;object-fit:cover}
+.cierre p{font-family:var(--display);font-size:clamp(22px,4vw,46px);line-height:1.3;text-wrap:balance;max-width:24ch}
+.pie{background:var(--negro);color:var(--lila-s);font-size:14px;padding-block:30px}
+.pie a{color:var(--blanco)}
+
+@media (max-width:900px){
+  .inicio .rejilla,.dos,.detalle{grid-template-columns:minmax(0,1fr)}
+  .lista3,.trio,.hab,.equipo{grid-template-columns:minmax(0,1fr)}
+  .zonas,.hitos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trio img{aspect-ratio:auto}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .ficha{grid-template-columns:repeat(2,auto)}
+  .mandos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .escala .fila,.costos div{grid-template-columns:minmax(0,1fr)}
+  .zonas,.hitos{grid-template-columns:minmax(0,1fr)}
+  .datos{grid-template-columns:minmax(0,1fr);gap:0}
+  .datos dd{margin-bottom:12px}
+  .nav b{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="w">
+  <b>MANUS-DEXA</b>
+  <nav aria-label="Secciones">
+    <a href="#premio">Premio</a><a href="#problema">Problema</a><a href="#funciona">Cómo funciona</a><a href="#mecanica">Mecánica</a><a href="#electronica">Electrónica</a><a href="#ia">Señas con IA</a><a href="#brazo">Brazo</a><a href="#interfaz">Interfaz</a><a href="#costo">Costo</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="inicio" id="inicio"><div class="w rejilla">
+  <div>
+    <h1>MANUS<span>-</span>DEXA</h1>
+    <p class="lema">Una mano y un brazo robóticos que copian a una persona usando solo una cámara.</p>
+    <a class="premio chaflan" href="#premio">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M9 3h16v9a8 8 0 0 1-16 0zM9 6H3v3a6 6 0 0 0 6 6M25 6h6v3a6 6 0 0 1-6 6M17 20v6M10 31h14l-2-5H12z" fill="none" stroke="#5a1fb0" stroke-width="2.2"/></svg>
+      <span><strong>Primer lugar nacional</strong>InnoBótica 2026, Robótica Bioinspirada</span>
+    </a>
+    <dl class="ficha">
+      <div><dt>Servos</dt><dd>22</dd></div>
+      <div><dt>Grados de libertad</dt><dd>≈20</dd></div>
+      <div><dt>Cámara a comando</dt><dd>13.6 ms</dd></div>
+      <div><dt>Costo</dt><dd>577 USD</dd></div>
+    </dl>
+  </div>
+  <div class="lab">
+    <div class="lienzo chaflan"><canvas id="mano" width="1120" height="1030" role="img" aria-label="Mano de 21 puntos que se mueve con los controles y gira al arrastrarla"></canvas></div>
+    <div class="poses" id="poses" role="group" aria-label="Poses"></div>
+    <div class="mandos">
+      <label for="m-cierre">Cierre<input id="m-cierre" type="range" min="0" max="100" value="0"></label>
+      <label for="m-nudillo">Nudillo<input id="m-nudillo" type="range" min="0" max="100" value="0"></label>
+      <label for="m-abanico">Abanico<input id="m-abanico" type="range" min="0" max="100" value="35"></label>
+      <label for="m-pulgar">Pulgar<input id="m-pulgar" type="range" min="-100" max="100" value="0"></label>
+    </div>
+    <div class="canales" id="canales" aria-label="Pulso de cada servo en microsegundos"></div>
+    <p class="nota" style="margin-top:12px">Los valores en µs salen de las mismas fórmulas del programa. Arrastra la mano para girarla: los pulsos no cambian, porque todo se mide respecto a la palma.</p>
+  </div>
+</div></section>
+
+<section class="banda" id="premio"><div class="w dos">
+  <figure class="trofeo">
+    <div class="visor chaflan">
+      <model-viewer id="trofeo3d" src="assets/trofeo.glb" loading="lazy" alt="Modelo 3D del trofeo de InnovaTecNM 2026: cabeza dorada con engrane y foco sobre una base de mármol negro con la placa de Primer Lugar" camera-controls disable-zoom touch-action="pan-y" interaction-prompt="none" auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg" camera-orbit="-30deg 80deg auto" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto" environment-image="assets/estudio.hdr" exposure="1" shadow-intensity="0.9" shadow-softness="0.9"></model-viewer>
+      <img id="trofeo-foto" hidden src="assets/trofeo.jpg" width="900" height="1032" loading="lazy" alt="Foto del trofeo dorado de InnovaTecNM 2026 sobre base de mármol. La placa dice: InnoBótica, Primer lugar, Nivel Licenciatura, Categoría Exhibición de Robótica Bioinspirada">
+    </div>
+    <div class="vista" role="group" aria-label="Vista del trofeo">
+      <button class="btn" type="button" data-v="3d" aria-pressed="true">Modelo 3D</button>
+      <button class="btn" type="button" data-v="foto" aria-pressed="false">Foto real</button>
+      <button class="btn" type="button" id="t-inicio">Vista inicial</button>
+    </div>
+    <figcaption>Arrastra para girarlo. Para acercarte, haz clic en el modelo y usa la rueda, o pellizca en el celular. Modelo reconstruido en Blender a partir de fotos y medidas del trofeo real.</figcaption>
+  </figure>
+  <div>
+    <p class="lugar">Primer lugar nacional</p>
+    <p class="bajada">El equipo del Instituto Tecnológico Superior de Cananea ganó la categoría de Robótica Bioinspirada en la final nacional del Tecnológico Nacional de México.</p>
+    <dl class="datos">
+      <dt>Evento</dt><dd>Cumbre Nacional del Desarrollo Tecnológico, Emprendimiento e Innovación, InnovaTecNM 2026</dd>
+      <dt>Certamen</dt><dd>InnoBótica</dd>
+      <dt>Categoría</dt><dd>Exhibición de Robótica Bioinspirada</dd>
+      <dt>Nivel</dt><dd>Licenciatura</dd>
+      <dt>Sede</dt><dd>Puebla, 23 al 27 de noviembre de 2026</dd>
+    </dl>
+    <p class="nota" style="margin-top:22px">La evaluación nacional combina la memoria técnica (20 %) con el funcionamiento del prototipo (80 %), en una exposición, una ronda de preguntas y una demostración con entornos propuestos por el equipo y por el jurado.</p>
+  </div>
+  <figure class="ceremonia">
+    <img class="chaflan" style="--ch:30px" src="assets/ceremonia.jpg" width="1600" height="1066" loading="lazy" alt="Carlos Garnica levanta el trofeo de primer lugar en el escenario de la ceremonia de InnovaTecNM 2026 en Puebla, mientras personas de la organización sonríen y aplauden">
+    <figcaption>Carlos Garnica recibe el primer lugar en la ceremonia de premiación de InnovaTecNM 2026, en Puebla.</figcaption>
+  </figure>
+</div></section>
+
+<section class="banda humo" id="problema"><div class="w">
+  <h2>La destreza existe, pero casi nadie puede pagarla</h2>
+  <p class="bajada">Manipular materiales peligrosos, desactivar artefactos o responder ante un desastre exige una mano humana y pone en riesgo a quien la tiene. Las pinzas industriales abren y cierran. Las manos diestras de laboratorio superan los 100,000 USD y se controlan con guantes o captura de movimiento.</p>
+  <div class="escala" role="img" aria-label="Costo a escala: mano diestra de laboratorio más de 100,000 dólares; Manus-Dexa 577 dólares">
+    <div class="fila"><span>Mano diestra de laboratorio</span><div class="pista"><div class="barra" style="width:72%"></div><span class="val">&gt; 100,000 USD</span></div></div>
+    <div class="fila"><span>Manus-Dexa completo</span><div class="pista"><div class="barra mini" style="width:.416%"></div><span class="val">577 USD</span></div></div>
+  </div>
+  <p class="nota" style="margin-top:14px">Las dos barras están a la misma escala. Referencia de mercado: Shadow Dexterous Hand.</p>
+  <div class="lista3 sep">
+    <div><h3>Trabajar lejos del peligro</h3><p>El operador mueve su brazo frente a una cámara web y el robot repite el movimiento a distancia.</p></div>
+    <div><h3>Robótica al alcance de una escuela</h3><p>Estructura impresa en 3D, componentes comerciales y software propio. Una pieza rota se reimprime por unas decenas de pesos.</p></div>
+    <div><h3>Comunicación asistiva</h3><p>Una red neuronal propia reconoce diez señas de la Lengua de Señas Mexicana, las escribe y las dice en voz alta.</p></div>
+  </div>
+</div></section>
+
+<section class="banda negra" id="funciona"><div class="w">
+  <h2>De la cámara al motor</h2>
+  <p class="bajada">Ocho etapas, 30 veces por segundo. Elige una para ver qué ocurre ahí.</p>
+  <div class="pasos" id="pasos" role="tablist" aria-label="Etapas del sistema"></div>
+  <div class="detalle chaflan" id="detalle" role="tabpanel" aria-live="polite"></div>
+  <div class="lista3 sep">
+    <div><h3>13.6 ms de proceso</h3><p>Desde que llega el cuadro hasta que sale el comando. Antes de optimizar eran 25.2 ms.</p></div>
+    <div><h3>11.4 ms de visión</h3><p>Tiempo de visión por cuadro; partió de 22.9 ms. Se mantienen 30 cuadros por segundo con poca luz.</p></div>
+    <div><h3>4 ms por cuadro de servos</h3><p>Los 16 servos de los dedos viajan en un solo paquete a 115,200 baudios. Antes tardaban unos 48 ms.</p></div>
+  </div>
+  <p class="nota" style="margin-top:20px">La latencia es de proceso: no incluye el suavizado de la señal ni lo que tarda cada servo en girar.</p>
+</div></section>
+
+<section class="banda" id="mecanica"><div class="w">
+  <h2>Veinte grados de libertad, veintidós servos</h2>
+  <p class="bajada">Cada cuadro es un movimiento que el sistema controla por separado. Toca uno para ver su zona.</p>
+  <div class="gdl" id="gdl" role="group" aria-label="Grados de libertad por zona"></div>
+  <div class="zonas" id="zonas"></div>
+
+  <div class="dos sep">
+    <div>
+      <h3>Músculo y tendón</h3>
+      <p style="margin-top:8px">En el cuerpo, los músculos del antebrazo mueven los dedos con tendones. Aquí, los servos de la palma y el antebrazo tiran de cable de acero y un resorte regresa el dedo, como hacen los extensores.</p>
+      <p style="margin-top:14px">En la base de cada dedo, dos servos trabajan en diferencial. En sentidos opuestos inclinan el nudillo; en el mismo sentido abren el dedo de lado. En los dos casos suman su fuerza.</p>
+      <p style="margin-top:14px">La mano se imprimió en PETG, con baleros de 6 × 10 × 3 mm, pasadores de acero de 2 mm e insertos roscados.</p>
+    </div>
+    <figure><img class="chaflan" src="assets/tendones.jpg" width="567" height="756" style="max-height:560px;width:100%;object-fit:cover" alt="Mano robótica abierta sobre una mesa, con los servos de la palma y los cables de tendón a la vista"><figcaption>Servos y ruteo de tendones durante el ensamble.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="banda humo"><div class="w">
+  <h2>La reingeniería que desatascó los dedos</h2>
+  <p class="bajada">El resorte de retorno, de 4 mm de diámetro, sobresalía 1 mm de un canal de 3 mm de profundidad y rozaba con los servos. La solución se midió pieza por pieza en SolidWorks.</p>
+  <div class="dos sep">
+    <div class="corte">
+      <svg id="corte" viewBox="0 0 520 330" role="img" aria-label="Sección del canal de tendón a escala"></svg>
+      <div class="cambio poses"><button class="btn" id="c-antes" aria-pressed="false">Original, 6.0 × 3.0 mm</button><button class="btn" id="c-despues" aria-pressed="true">Modificado, 7.4 × 5.1 mm</button></div>
+      <p class="nota" style="margin-top:10px">Canal y resorte de 4 mm dibujados a la misma escala. El contorno de la pieza está simplificado.</p>
+    </div>
+    <div class="tabla" style="margin-top:0"><table>
+      <thead><tr><th>Intervención</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>Canal de tendón en dos metacarpianos</td><td>De 6.0 × 3.0 a 7.4 × 5.1 mm, con pared mínima de 1.1 mm</td></tr>
+        <tr><td>12 barrenos de anclaje desplazados 1.5 mm</td><td>La holgura entre servo y canal pasó de −0.04 a 0.15 mm, a 1.46–1.65 mm</td></tr>
+        <tr><td>Dorso y tapas del antebrazo</td><td>Placas de 14 mm con chaflán de 1 mm y panelado, sin invadir zonas funcionales</td></tr>
+        <tr><td>Malla de origen defectuosa</td><td>14 aristas abiertas reparadas, con cambio de 0.018 mm³</td></tr>
+        <tr><td>Revisión estructural cada 1 mm</td><td>La rigidez media baja de 4 a 11 %; el eslabón débil sigue siendo el nudillo (21.9 mm²)</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="dos arriba sep">
+    <figure><img class="chaflan" src="assets/barrenos.jpg" width="1200" height="1129" loading="lazy" alt="Cuatro metacarpianos con la posición original y final de los barrenos"><figcaption>Los doce barrenos: en gris su lugar original, en rojo el nuevo.</figcaption></figure>
+    <figure><img class="chaflan" src="assets/rediseno.jpg" width="1200" height="938" loading="lazy" alt="Comparación del dorso y la tapa del antebrazo, original y rediseñada"><figcaption>Dorso de la mano y tapa del antebrazo, antes y después.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="video" aria-label="Animación de presentación del proyecto"><video src="assets/intro.mp4" poster="assets/intro.jpg" width="1280" height="720" muted loop autoplay playsinline controls preload="metadata"></video></section>
+
+<section class="banda negra" id="electronica"><div class="w">
+  <h2>Un protocolo propio que descarta lo dañado</h2>
+  <p class="bajada">La laptop habla con un Teensy 4.1 en tramas binarias con CRC-8. Si un solo byte llega mal, la orden se tira antes de mover un servo. Arma una trama real y luego daña un byte.</p>
+  <div class="armar">
+    <label for="t-canal">Canal <b class="mono" id="t-canal-v">8</b><input id="t-canal" type="range" min="0" max="21" value="8"></label>
+    <label for="t-us">Pulso <b class="mono" id="t-us-v">1500 µs</b><input id="t-us" type="range" min="1000" max="2000" step="10" value="1500"></label>
+    <button class="btn" id="t-mal">Dañar un byte</button>
+  </div>
+  <div class="trama" id="trama"></div>
+  <p class="veredicto" id="veredicto" aria-live="polite"></p>
+  <div class="trio sep">
+    <figure><img class="chaflan" src="assets/teensy.jpg" width="960" height="624" loading="lazy" alt="Teensy 4.1 montado en una placa perforada"><figcaption>Teensy 4.1, Cortex-M7 a 600 MHz. Revisa cada trama y reparte las órdenes.</figcaption></figure>
+    <figure><img class="chaflan" src="assets/maestro.jpg" width="960" height="478" loading="lazy" alt="Pololu Mini Maestro con el cableado de los servos"><figcaption>Pololu Mini Maestro de 24 canales. Genera los pulsos de mano y brazo.</figcaption></figure>
+    <figure><img class="chaflan" src="assets/ensamble.jpg" width="571" height="762" loading="lazy" alt="Electrónica y cableado durante el ensamble del antebrazo"><figcaption>Integración del cableado en el antebrazo.</figcaption></figure>
+  </div>
+  <div class="tabla"><table>
+    <thead><tr><th>Tramo</th><th>Medio</th><th>Velocidad</th></tr></thead>
+    <tbody>
+      <tr><td>Laptop a Teensy</td><td>USB serie, o Bluetooth HC-05</td><td class="mono">USB nativo / 9,600 baudios</td></tr>
+      <tr><td>Teensy a Maestro</td><td>UART, “Set Multiple Targets”</td><td class="mono">115,200 baudios</td></tr>
+      <tr><td>Teensy a muñeca</td><td>Bus Feetech half-duplex, con lectura de posición</td><td class="mono">1 Mbps</td></tr>
+      <tr><td>Maestro a servos</td><td>PWM</td><td class="mono">1000–2000 µs</td></tr>
+    </tbody></table></div>
+  <div class="lista3 sep">
+    <div><h3>Arranca quieto</h3><p>El programa abre sin mover motores y nada se activa solo al reconectar o cambiar de vista.</p></div>
+    <div><h3>Se protege solo</h3><p>Si pasan 1.5 s sin señal, el Teensy lleva la mano a una pose segura en 0.8 s y deja el brazo donde está.</p></div>
+    <div><h3>Respeta sus límites</h3><p>Cada canal tiene topes de recorrido y velocidad. Un interruptor físico corta la batería de fuerza.</p></div>
+  </div>
+</div></section>
+
+<section class="banda" id="ia"><div class="w">
+  <h2>Diez señas, una red neuronal propia</h2>
+  <p class="bajada">MediaPipe, de Google, localiza los 21 puntos de la mano. La red que entiende la seña la diseñó, entrenó y validó el equipo con 1,127 muestras propias.</p>
+  <div class="dos arriba sep">
+    <div>
+      <h3>Muestras grabadas por seña</h3>
+      <div class="graf" id="graf"></div>
+      <p class="nota" style="margin-top:12px">Morado: palabras (507). Negro: letras del alfabeto manual (620).</p>
+    </div>
+    <div>
+      <h3>Precisión con la mano girada 60°</h3>
+      <div class="giro"><div><p class="g">70 %</p><p>Primer modelo, con los puntos crudos</p></div><div><p class="g">99.5 %</p><p>Modelo actual, con el descriptor de 83 valores</p></div></div>
+      <svg class="red" viewBox="0 0 520 220" role="img" aria-label="Red de 83 entradas, capas de 128 y 64 neuronas y 10 salidas" id="red"></svg>
+      <p class="nota">Keras para entrenar (Adam, dropout, <span lang="en">label smoothing</span>, <span lang="en">early stopping</span>). NumPy puro para ejecutar: 19,658 parámetros.</p>
+    </div>
+  </div>
+  <div class="dos sep">
+    <div>
+      <h3>Qué hace con la seña</h3>
+      <p style="margin-top:8px">Una seña cuenta cuando supera 80 % de confianza y se sostiene seis cuadros. Entonces se escribe, se pronuncia sin internet y la mano robótica forma la misma configuración. Al deletrear aparecen hasta tres sugerencias de palabras.</p>
+      <h3 style="margin-top:24px">Hasta dónde llega hoy</h3>
+      <p style="margin-top:8px">El 99.5 % son 220 de 221 muestras de validación, todas de una sola persona. Reconoce señas estáticas, sin trayectoria ni expresión facial, y aún no se ha probado con personas sordas. Ese es el siguiente paso.</p>
+    </div>
+    <figure><img class="chaflan" src="assets/senas.jpg" width="532" height="346" loading="lazy" style="width:100%" alt="Pantalla del programa reconociendo señas y formando texto"><figcaption>Reconocimiento de señas en una versión anterior de la interfaz.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="banda morada" id="brazo"><div class="w">
+  <h2>Un brazo que arranca y frena en rampa</h2>
+  <p class="bajada">Cuatro articulaciones diseñadas desde cero, con servos de 70 y 35 kg·cm. El software mide los ángulos del operador respecto a su torso y descarta las lecturas sueltas antes de mover el brazo.</p>
+  <div class="dos sep">
+    <figure><img class="chaflan" src="assets/sistema.jpg" width="960" height="742" loading="lazy" style="width:100%" alt="Brazo y mano robóticos montados en su columna, junto a la laptop con la interfaz"><figcaption>Sistema completo: mano, brazo, base y estación de control.</figcaption></figure>
+    <div class="tabla" style="margin-top:0"><table style="--linea:#8d5fd6">
+      <thead><tr><th style="color:var(--lila-s)">Articulación</th><th style="color:var(--lila-s)">Canal</th><th style="color:var(--lila-s)">Recorrido</th></tr></thead>
+      <tbody>
+        <tr><td>Hombro, flexión</td><td class="mono">18</td><td class="mono">1100 – 1700 µs</td></tr>
+        <tr><td>Hombro, abducción</td><td class="mono">19</td><td class="mono">1050 – 1600 µs</td></tr>
+        <tr><td>Codo, flexión</td><td class="mono">20</td><td class="mono">1015 – 1200 µs</td></tr>
+        <tr><td>Antebrazo, giro</td><td class="mono">21</td><td class="mono">992 – 2000 µs</td></tr>
+      </tbody></table>
+      <p class="nota" style="margin-top:16px">Velocidad máxima de 350 µs/s y aceleración de 700 µs/s². Con una sola cámara la profundidad se estima: los movimientos hacia la cámara y el giro del antebrazo son los menos precisos.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="banda negra" id="interfaz"><div class="w">
+  <h2>La cabina del operador</h2>
+  <p class="bajada">Tres vistas independientes, gemelo digital del brazo, mapa de servos en vivo, calibración guiada y avisos en pantalla. Lo que queda fuera de la vista se deshabilita.</p>
+  <div class="carro" tabindex="0" aria-label="Capturas de la interfaz">
+    <figure><img src="assets/hud1.jpg" width="1200" height="760" loading="lazy" alt="Vista de brazo y mano con gemelo digital"><figcaption>Brazo y mano, con gemelo digital.</figcaption></figure>
+    <figure><img src="assets/hud2.jpg" width="1200" height="760" loading="lazy" alt="Vista de mano con mapa de servos"><figcaption>Solo mano, con el mapa de 18 servos.</figcaption></figure>
+    <figure><img src="assets/hud3.jpg" width="1200" height="760" loading="lazy" alt="Vista de brazo con las cuatro articulaciones"><figcaption>Solo brazo: cuatro articulaciones.</figcaption></figure>
+    <figure><img src="assets/hud4.jpg" width="1200" height="760" loading="lazy" alt="Calibración guiada de la mano"><figcaption>Calibración guiada de cuatro poses.</figcaption></figure>
+    <figure><img src="assets/hud5.jpg" width="1200" height="760" loading="lazy" alt="Modo técnico con los puntos de la mano"><figcaption>Modo técnico: puntos, medidas y pulsos por dedo.</figcaption></figure>
+    <figure><img src="assets/hud6.jpg" width="1200" height="760" loading="lazy" alt="Diagnóstico de latencia"><figcaption>Diagnóstico con la gráfica de latencia.</figcaption></figure>
+  </div>
+  <p class="nota" style="margin-top:12px">Capturas de la interfaz generadas con un estado simulado, sin el robot conectado.</p>
+</div></section>
+
+<section class="banda humo"><div class="w dos">
+  <figure><img class="chaflan" src="assets/agarre.jpg" width="591" height="456" loading="lazy" style="width:100%" alt="La mano robótica sujeta una botella"><figcaption>Prueba de agarre teleoperada por visión.</figcaption></figure>
+  <div>
+    <h2>Probado antes de mover un motor</h2>
+    <p class="bajada">Siete suites automáticas con un simulador del firmware revisan dedos, brazo, protocolo, vistas y seguridad. La memoria técnica reportó 318 verificaciones.</p>
+    <p style="margin-top:16px">Cada medida de la mano pasa por una calibración de cuatro poses, un filtro One-Euro que suaviza más con la mano quieta y zonas muertas que dejan el reposo firme. Con la mano lejos o de canto, el sistema se vuelve más prudente con el abanico y los nudillos.</p>
+  </div>
+</div></section>
+
+<section class="banda morada" id="costo"><div class="w">
+  <h2>En qué se fue cada peso</h2>
+  <div class="costos" id="costos"></div>
+  <p class="total">$10,854.46 MXN</p>
+  <p class="bajada" style="margin-top:6px">Unos 577 USD de materiales, 28.85 USD por grado de libertad.</p>
+</div></section>
+
+<section class="banda"><div class="w">
+  <h2>El camino a Puebla</h2>
+  <ol class="hitos">
+    <li><time>Feb – sep 2026</time>Unas 720 horas de diseño, impresión, electrónica, firmware y software.</li>
+    <li><time>Etapa regional</time>Memoria técnica y video. El equipo obtiene su lugar en la final.</li>
+    <li><time>13 nov 2026</time>Memoria técnica nacional, con la reingeniería mecánica y la lógica v3 de los dedos.</li>
+    <li><time>23 – 27 nov 2026</time><b>Final en Puebla. Primer lugar nacional.</b></li>
+  </ol>
+
+  <h2 class="sep">Lo que el proyecto exigió dominar</h2>
+  <div class="hab">
+    <div><h3>Visión y control</h3><p>Python, OpenCV, MediaPipe, NumPy, cinemática por marcos de referencia, filtrado One-Euro, hilos en tiempo real.</p></div>
+    <div><h3>Aprendizaje automático</h3><p>Dataset propio, ingeniería de características, TensorFlow/Keras, validación estratificada e inferencia sin dependencias.</p></div>
+    <div><h3>Sistemas embebidos</h3><p>C++ en Teensy 4.1, diseño de protocolo con CRC-8, UART, bus half-duplex, <span lang="en">watchdog</span> y modos seguros.</p></div>
+    <div><h3>Diseño mecánico</h3><p>SolidWorks, metrología, análisis por secciones, impresión FDM en PETG, transmisiones por tendón y diferenciales.</p></div>
+    <div><h3>Electrónica de potencia</h3><p>Alimentación separada para mano, brazo y lógica, baterías LiPo, cableado y paro físico.</p></div>
+    <div><h3>Ingeniería y comunicación</h3><p>Pruebas automáticas, memoria técnica, análisis de costos y defensa ante jurado nacional.</p></div>
+  </div>
+</div></section>
+
+<section class="banda humo" id="equipo"><div class="w">
+  <h2>Equipo Manus-Dexa</h2>
+  <p class="bajada">Instituto Tecnológico Superior de Cananea, Sonora.</p>
+  <ul class="equipo">
+    <li>Carlos Gilberto Garnica Figueroa<span>Líder del equipo</span></li>
+    <li>Jason Acosta Villa<span>Integrante</span></li>
+    <li>Adamary Daleth Silvain Zepeda<span>Integrante</span></li>
+    <li>Humberto Alonso Sandoval Tapia<span>Integrante</span></li>
+    <li>Valeria Monserrat Ramírez Soto<span>Integrante</span></li>
+    <li>Ing. Ramón Javier Villa Medina<span>Asesor</span></li>
+  </ul>
+  <div class="dos arriba sep">
+    <div><h3>Quién hizo qué</h3><p style="margin-top:8px"><b>Carlos Garnica</b> planeó el proyecto completo y dirigió al equipo. Diseñó el brazo, planeó las modificaciones de la mano, definió los componentes de control y llevó el desarrollo de la visión, el control, la interfaz y el firmware, con asistencia de IA para programar.</p><p style="margin-top:12px"><b>El equipo</b> apoyó en el armado, las calibraciones y las tareas que se repartieron durante el proyecto.</p></div>
+    <div><h3>Sobre el trabajo de otros</h3><p style="margin-top:8px">La mano parte de <a href="https://github.com/TheRobotStudio/V1.0-Dexhand">DexHand V1.0</a>, de The Robot Studio, con licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>: uso no comercial, con crédito y bajo la misma licencia. La detección de puntos usa <a href="https://arxiv.org/abs/2006.10214">MediaPipe Hands</a> y el suavizado, el <a href="https://doi.org/10.1145/2207676.2208639">filtro One-Euro</a>. También se usó IA generativa como apoyo en programación y documentación.</p></div>
+  </div>
+</div></section>
+
+<section class="banda" id="contacto"><div class="w">
+  <h2>Contacto</h2>
+  <p class="bajada">Carlos Gilberto Garnica Figueroa, líder de Manus-Dexa. Estudiante de Ingeniería en Sistemas Computacionales.</p>
+  <dl class="datos contacto">
+    <dt>Correo</dt><dd>carlosgarnicafi@gmail.com</dd>
+    <dt>Correo institucional</dt><dd>carlos.garnicafigueroa@cananea.tecnm.mx</dd>
+    <dt>GitHub</dt><dd><a href="https://github.com/EsCarlosGG">github.com/EsCarlosGG</a></dd>
+    <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/carlos-gilberto-garnica-figueroa-b7914b345">linkedin.com/in/carlos-gilberto-garnica-figueroa-b7914b345</a></dd>
+  </dl>
+</div></section>
+
+<section class="final" aria-label="Ilustración del proyecto"><img src="assets/niebla.jpg" width="1600" height="1195" loading="lazy" alt="Ilustración del brazo Manus-Dexa entre niebla morada, con el nombre del proyecto"></section>
+<section class="banda negra cierre"><div class="w"><p>No es una mano y un brazo. Es una oportunidad.</p></div></section>
+</main>
+<footer class="pie"><div class="w">Manus-Dexa, Instituto Tecnológico Superior de Cananea, 2026. Datos tomados de la memoria técnica nacional y de las mediciones del proyecto.</div></footer>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- mano: intención -> µs (fórmulas del programa) ---------- */
+const DEDOS = ['indice', 'medio', 'anular', 'menique'];
+const fade = (lo, hi, v) => { const t = clamp((v - lo) / (hi - lo), 0, 1); return 1 - t * t * (3 - 2 * t); };
+function servos(e) {
+  const us = new Array(16);
+  DEDOS.forEach((d, i) => {
+    const c = e.curl[i], fuerte = Math.max(0, (c - .5) / .5);
+    const p = clamp(e.pitch[i] * 1.2 + fuerte * .8, 0, 1);
+    const y0 = e.yaw[i] * fade(.25, .70, e.pitch[i]) * fade(.30, .70, c);
+    const y = clamp(y0, -(1 - p), 1 - p), s = i < 2 ? 1 : -1;
+    us[i * 2] = clamp(1500 - s * 500 * p + 500 * y, 1000, 2000);
+    us[i * 2 + 1] = clamp(1500 + s * 500 * p + 500 * y, 1000, 2000);
+    us[8 + i] = i < 2 ? 1000 + 1000 * c : 2000 - 1000 * c;
+    e.p[i] = p; e.y[i] = y;
+  });
+  us[12] = 1000 + 1000 * Math.max(0, -e.tx);
+  us[13] = 2000 - 1000 * Math.max(0, e.tx);
+  us[14] = 1000 + 1000 * e.tc;
+  us[15] = 992;
+  return us;
+}
+const vacia = () => ({ curl: [0, 0, 0, 0], pitch: [0, 0, 0, 0], yaw: [0, 0, 0, 0], tx: 0, tc: 0, p: [0, 0, 0, 0], y: [0, 0, 0, 0] });
+const abanico = s => [-s, 0, .5 * s, s];
+const POSES = {
+  'Abierta':  { curl: [0, 0, 0, 0], pitch: [0, 0, 0, 0], yaw: abanico(.35), tx: 0, tc: 0 },
+  'Puño':     { curl: [1, 1, 1, 1], pitch: [1, 1, 1, 1], yaw: abanico(0), tx: 1, tc: 1 },
+  'Señalar':  { curl: [0, 1, 1, 1], pitch: [0, 1, 1, 1], yaw: abanico(0), tx: .6, tc: .6 },
+  'Paz':      { curl: [0, 0, 1, 1], pitch: [0, 0, 1, 1], yaw: [-.7, .7, 0, 0], tx: .6, tc: .7 },
+  'Like':     { curl: [1, 1, 1, 1], pitch: [1, 1, 1, 1], yaw: abanico(0), tx: -1, tc: 0 },
+  'Abanico':  { curl: [0, 0, 0, 0], pitch: [0, 0, 0, 0], yaw: abanico(1), tx: -.5, tc: 0 },
+  'Gancho':   { curl: [.5, .5, .5, .5], pitch: [0, 0, 0, 0], yaw: abanico(0), tx: 0, tc: 0 }
+};
+const meta = Object.assign(vacia(), JSON.parse(JSON.stringify(POSES['Abierta'])));
+const act = Object.assign(vacia(), JSON.parse(JSON.stringify(POSES['Abierta'])));
+let rotY = -.35, rotX = .12, arr = null, tocado = 0;
+
+const cont = $('canales');
+const ETQ = ['Índice A', 'Índice B', 'Medio A', 'Medio B', 'Anular A', 'Anular B', 'Meñ. A', 'Meñ. B', 'T. índice', 'T. medio', 'T. anular', 'T. meñ.', 'Parar', 'A palma', 'T. pulgar', 'Fijo'];
+const celdas = ETQ.map((t, i) => { const d = document.createElement('div'); d.className = 'canal'; d.innerHTML = `<span>${i} ${t}</span><b></b><i></i>`; cont.append(d); return { b: d.querySelector('b'), i: d.querySelector('i') }; });
+
+const mandos = { cierre: $('m-cierre'), nudillo: $('m-nudillo'), abanico: $('m-abanico'), pulgar: $('m-pulgar') };
+const botones = {};
+function marcar(n) { for (const k in botones) botones[k].setAttribute('aria-pressed', String(k === n)); }
+function ponerPose(n) {
+  const p = POSES[n]; ['curl', 'pitch', 'yaw'].forEach(k => meta[k] = p[k].slice()); meta.tx = p.tx; meta.tc = p.tc; marcar(n);
+  mandos.cierre.value = 100 * p.curl.reduce((a, b) => a + b) / 4; mandos.nudillo.value = 100 * p.pitch.reduce((a, b) => a + b) / 4;
+  mandos.abanico.value = 100 * Math.abs(p.yaw[3] || 0); mandos.pulgar.value = 100 * p.tx;
+}
+Object.keys(POSES).forEach(n => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.onclick = () => { tocado = performance.now(); ponerPose(n); }; botones[n] = b; $('poses').append(b); });
+for (const k in mandos) mandos[k].addEventListener('input', () => {
+  tocado = performance.now(); marcar('');
+  const c = mandos.cierre.value / 100, n = mandos.nudillo.value / 100;
+  meta.curl = [c, c, c, c]; meta.pitch = [n, n, n, n]; meta.yaw = abanico(mandos.abanico.value / 100);
+  meta.tx = mandos.pulgar.value / 100; meta.tc = c;
+});
+
+const cv = $('mano'), g = cv.getContext('2d');
+const BASE = [[.30, .95, 0], [.07, 1, 0], [-.16, .95, 0], [-.37, .83, 0]];
+const LARGO = [[.45, .27, .2], [.5, .31, .22], [.46, .29, .21], [.36, .21, .18]];
+const INC = [.07, 0, -.07, -.16];
+const norm = v => { const m = Math.hypot(...v) || 1; return v.map(x => x / m); };
+const mez = (a, b, t) => norm(a.map((x, i) => x + (b[i] - x) * t));
+function puntos(e) {
+  const P = [[0, 0, 0]], H = [];
+  const libre = [.72, .64, .12], palma = [-.62, .55, .56], parado = [.97, .2, -.22];
+  let d = e.tx >= 0 ? mez(libre, palma, e.tx) : mez(libre, parado, -e.tx);
+  const dobla = norm([-.8, .18, .62]);
+  let q = [.27, .2, .06]; H.push([0, 1]); P.push(q);
+  [[.38, 0], [.32, .45], [.25, .85]].forEach(([l, k]) => { const dd = mez(d, dobla, k * e.tc); q = q.map((x, i) => x + dd[i] * l); P.push(q); H.push([P.length - 2, P.length - 1]); });
+  for (let f = 0; f < 4; f++) {
+    let o = BASE[f].slice(), a = e.p[f] * 1.48, ya = INC[f] - e.y[f] * .34;
+    const i0 = P.length; P.push(o); H.push([0, i0]);
+    [0, 1.72 * e.curl[f], 1.1 * e.curl[f]].forEach((b, j) => {
+      a += b; const l = LARGO[f][j];
+      o = [o[0] + Math.sin(ya) * Math.cos(a) * l, o[1] + Math.cos(ya) * Math.cos(a) * l, o[2] + Math.sin(a) * l];
+      P.push(o); H.push([P.length - 2, P.length - 1]);
+    });
+  }
+  H.push([5, 9], [9, 13], [13, 17], [1, 5]);
+  return [P, H];
+}
+function dibujar() {
+  const W = cv.width, A = cv.height, [P, H] = puntos(act);
+  const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const Q = P.map(([x, y, z]) => { y -= .86; let X = x * cy + z * sy, Z = -x * sy + z * cy, Y = y * cx - Z * sx; Z = y * sx + Z * cx; const k = 3.6 / (3.6 - Z) * W * .345; return [W * .5 + X * k, A * .53 - Y * k, Z]; });
+  g.clearRect(0, 0, W, A);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); [0, 1, 5, 9, 13, 17].forEach((i, k) => k ? g.lineTo(Q[i][0], Q[i][1]) : g.moveTo(Q[i][0], Q[i][1])); g.closePath(); g.fillStyle = 'rgba(123,53,224,.28)'; g.fill();
+  H.map(([a, b]) => [a, b, (Q[a][2] + Q[b][2]) / 2]).sort((m, n) => m[2] - n[2]).forEach(([a, b, z]) => {
+    const t = clamp((z + .9) / 1.9, 0, 1);
+    g.strokeStyle = `rgba(184,146,255,${.35 + .65 * t})`; g.lineWidth = 9 + 11 * t;
+    g.beginPath(); g.moveTo(Q[a][0], Q[a][1]); g.lineTo(Q[b][0], Q[b][1]); g.stroke();
+  });
+  Q.map((q, i) => [q, i]).sort((a, b) => a[0][2] - b[0][2]).forEach(([q, i]) => {
+    const punta = i === 4 || (i > 4 && (i - 5) % 4 === 3), r = punta ? 15 : i === 0 ? 18 : 12;
+    g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fillStyle = punta ? '#fff' : '#5a1fb0'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
+  });
+  g.fillStyle = 'rgba(217,198,255,.9)'; g.font = '600 24px "JetBrains Mono",monospace'; g.fillText('21 puntos', 40, A - 38);
+  g.textAlign = 'right'; g.fillText('giro ' + Math.round(rotY * 57.3) + '°', W - 46, A - 38); g.textAlign = 'left';
+}
+cv.addEventListener('pointerdown', e => { arr = [e.clientX, e.clientY]; tocado = performance.now(); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!arr) return; rotY = clamp(rotY + (e.clientX - arr[0]) * .009, -2.6, 2.6); rotX = clamp(rotX + (e.clientY - arr[1]) * .006, -.9, .9); arr = [e.clientX, e.clientY]; tocado = performance.now(); if (quieto) dibujar(); });
+['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => arr = null));
+const guion = ['Abierta', 'Puño', 'Paz', 'Like', 'Abanico', 'Señalar']; let gi = 0, sig = 2600, visible = true;
+new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
+let prev = 0;
+function cuadro(t) {
+  const dt = Math.min(.05, (t - prev) / 1000 || .016); prev = t;
+  if (visible) {
+    const libre = !tocado || t - tocado > 9000;
+    if (!quieto && libre && t > sig) { gi = (gi + 1) % guion.length; ponerPose(guion[gi]); sig = t + 2600; }
+    if (!quieto && libre && !arr) rotY = -.28 + .34 * Math.sin(t / 2300);
+    const k = quieto ? 1 : 1 - Math.exp(-dt * 7);
+    ['curl', 'pitch', 'yaw'].forEach(n => { for (let i = 0; i < 4; i++) act[n][i] += (meta[n][i] - act[n][i]) * k; });
+    act.tx += (meta.tx - act.tx) * k; act.tc += (meta.tc - act.tc) * k;
+    const us = servos(act);
+    us.forEach((v, i) => { celdas[i].b.textContent = Math.round(v); celdas[i].i.style.setProperty('--v', clamp((v - 1000) / 10, 0, 100) + '%'); });
+    dibujar();
+  }
+  requestAnimationFrame(cuadro);
+}
+ponerPose('Abierta'); requestAnimationFrame(cuadro);
+
+/* ---------- etapas ---------- */
+const ETAPAS = [
+  ['Cámara', 'Captura', 'Una cámara web toma la imagen a 30 cuadros por segundo. Siempre se procesa el cuadro más nuevo; los viejos se descartan para no acumular retraso.', 'Logitech C925e\n1280 × 720\n30 cuadros por segundo'],
+  ['Puntos', 'Localizar', 'MediaPipe Hands encuentra 21 puntos 3D de la mano. En otro hilo, MediaPipe Pose encuentra hombro, codo y muñeca.', 'mano   21 puntos en metros\nbrazo  hombro, codo, muñeca\nprocesos en paralelo'],
+  ['Medidas', 'Medir en la palma', 'Los puntos se pasan a ejes pegados a la palma. Girar la mano no cambia las medidas, y todo se divide entre el tamaño de la mano.', 'y = muñeca → nudillo medio\nx = nudillo índice → meñique\nn = x × y'],
+  ['Persona', 'Calibrar', 'Cuatro poses guiadas enseñan al sistema el rango real de cada operador: plana, abanico, puño y pulgar.', 'cierre, nudillo   0 … 1\nabanico, pulgar  −1 … 1'],
+  ['Filtro', 'Suavizar', 'El filtro One-Euro suaviza más con la mano quieta y menos cuando se mueve rápido. Después, las zonas muertas dejan el reposo firme.', 'corte = 1.2 Hz + 0.05 · |velocidad|\nzona muerta del cierre  0.06\nzona muerta del nudillo 0.12'],
+  ['Reglas', 'Interpretar', 'Cada medida mueve su propio grupo de servos. Al cerrar fuerte trabajan los tres motores del dedo. El abanico se apaga con el dedo doblado.', 'a = 1500 − 500·p + 500·y\nb = 1500 + 500·p + 500·y\np: inclinar, y: abrir de lado'],
+  ['Trama', 'Enviar', 'El estado completo de la mano viaja en una trama binaria con CRC-8. Se repite cada 0.25 s aunque nada cambie, como latido.', 'A5 5A │ tipo │ largo │ datos │ CRC-8\npolinomio 0x07'],
+  ['Servos', 'Mover', 'El Teensy verifica y reparte: 16 servos de los dedos y 4 del brazo por el Maestro, y 2 de la muñeca por el bus Feetech.', 'dedos    canales 0–15\nbrazo    canales 18–21\nmuñeca   Feetech 1 y 2']
+];
+const pasos = $('pasos');
+function etapa(i) {
+  [...pasos.children].forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; b.classList.toggle('hecho', k < i); });
+  const [, t, d, pre] = ETAPAS[i]; $('detalle').innerHTML = `<div><h3>${t}</h3><p style="margin-top:10px">${d}</p></div><pre>${pre}</pre>`;
+}
+ETAPAS.forEach((e, i) => { const b = document.createElement('button'); b.className = 'paso'; b.setAttribute('role', 'tab'); b.innerHTML = `<small>${i + 1}</small>${e[0]}`; b.onclick = () => { auto = false; etapa(i); }; b.onkeydown = ev => { const m = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (m) { auto = false; const j = (i + m + 8) % 8; etapa(j); pasos.children[j].focus(); } }; pasos.append(b); });
+let auto = !quieto, ei = 0, verPasos = false; etapa(0);
+new IntersectionObserver(es => verPasos = es[0].isIntersecting, { threshold: .3 }).observe(pasos);
+setInterval(() => { if (auto && verPasos) { ei = (ei + 1) % 8; etapa(ei); } }, 3600);
+
+/* ---------- grados de libertad ---------- */
+const ZONAS = [
+  ['Dedos largos', 12, 12, 'Índice, medio, anular y meñique: inclinar el nudillo, abrir de lado y cerrar. Las dos puntas se cierran juntas con un solo tendón.', '#5a1fb0', '#fff'],
+  ['Pulgar', 2, 4, 'Cruzarlo o pararlo, y cerrarlo. Tiene cuatro actuadores; el software coordina su oposición.', '#b892ff', '#0a0710'],
+  ['Muñeca', 2, 2, 'Flexión y desviación, con dos servos Feetech en diferencial. Se manda desde el teclado.', '#8d8399', '#fff'],
+  ['Brazo', 4, 4, 'Flexión y abducción del hombro, flexión del codo y giro del antebrazo.', '#17111f', '#fff']
+];
+let zsel = -1; const celG = [];
+ZONAS.forEach(([n, gl, sv, d, c, t], z) => {
+  for (let k = 0; k < gl; k++) { const b = document.createElement('button'); b.className = 'chaflan'; b.style.setProperty('--c', c); b.style.setProperty('--t', t); b.setAttribute('aria-label', `${n}, grado de libertad ${k + 1} de ${gl}`); b.textContent = celG.length + 1; b.onclick = () => { zsel = zsel === z ? -1 : z; celG.forEach(([e, q]) => e.classList.toggle('apagado', zsel >= 0 && q !== zsel)); [...$('zonas').children].forEach((a, q) => a.style.opacity = zsel >= 0 && q !== zsel ? .35 : 1); }; celG.push([b, z]); $('gdl').append(b); }
+  const a = document.createElement('article'); a.style.setProperty('--c', c); a.innerHTML = `<p class="n" style="margin:0">${gl} GDL</p><h3>${n}, ${sv} servos</h3><p>${d}</p>`; $('zonas').append(a);
+});
+
+/* ---------- sección del canal, a escala ---------- */
+function corte(mod) {
+  const E = 30, an = mod ? 7.4 : 6, pr = mod ? 5.1 : 3, cx = 260, y0 = 285, W = 14.2 * E, H = 8.6 * E, x0 = cx - W / 2;
+  const a = an * E / 2, h = pr * E;
+  const rR = 2 * E, yc = y0 - h + rR + 4;
+  $('corte').innerHTML = `<path d="M${x0} ${y0}V${y0 - H + 70}Q${x0} ${y0 - H + 12} ${x0 + 62} ${y0 - H + 6}H${x0 + W - 62}Q${x0 + W} ${y0 - H + 12} ${x0 + W} ${y0 - H + 70}V${y0}H${cx + a}V${y0 - h}H${cx - a}V${y0}Z" fill="${mod ? '#5a1fb0' : '#17111f'}"/>
+  <circle cx="${cx}" cy="${yc}" r="${rR}" fill="#fff" stroke="#7b35e0" stroke-width="5" stroke-dasharray="9 5"/><text x="${cx}" y="${yc + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="#17111f" font-family="JetBrains Mono,monospace">resorte Ø4</text>
+  <line x1="20" x2="500" y1="${y0}" y2="${y0}" stroke="#8d8399" stroke-dasharray="4 5"/><text x="500" y="${y0 + 22}" text-anchor="end" font-size="14" fill="#5d5568" font-family="Hanken Grotesk,sans-serif">cara donde van los servos</text>
+  <text x="${cx}" y="${y0 - H + 56}" text-anchor="middle" font-size="19" font-weight="600" fill="#fff" font-family="JetBrains Mono,monospace">${an.toFixed(1)} × ${pr.toFixed(1)} mm</text>
+  <text x="20" y="${y0 + 22}" font-size="14" fill="#17111f" font-weight="600" font-family="Hanken Grotesk,sans-serif">${mod ? 'El resorte queda dentro' : 'El resorte sobresale 1 mm'}</text>`;
+  $('c-antes').setAttribute('aria-pressed', String(!mod)); $('c-despues').setAttribute('aria-pressed', String(mod));
+}
+$('c-antes').onclick = () => corte(false); $('c-despues').onclick = () => corte(true); corte(true);
+
+/* ---------- trama con CRC-8 ---------- */
+const crc8 = b => { let c = 0; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c & 128 ? (c << 1 ^ 7) & 255 : c << 1 & 255; } return c; };
+let malo = -1;
+function trama() {
+  const ch = +$('t-canal').value, us = +$('t-us').value; $('t-canal-v').textContent = ch; $('t-us-v').textContent = us + ' µs';
+  const cuerpo = [0x10, 4, ch, 1, us & 255, us >> 8], crc = crc8(cuerpo), f = [0xA5, 0x5A, ...cuerpo, crc];
+  if (malo >= 0) f[malo] ^= 0x20;
+  const nom = ['inicio', 'inicio', 'servos', 'largo', 'canal', 'cuántos', 'µs bajo', 'µs alto', 'CRC-8'];
+  $('trama').innerHTML = f.map((x, i) => `<div class="byte chaflan${i === 8 ? ' crc' : ''}${i === malo ? ' malo' : ''}">${x.toString(16).toUpperCase().padStart(2, '0')}<small>${nom[i]}</small></div>`).join('');
+  const ok = crc8(f.slice(2, 8)) === f[8];
+  $('veredicto').textContent = ok ? `El CRC coincide. El canal ${ch} se mueve a ${us} µs.` : 'El CRC no coincide. La trama se descarta y ningún servo se mueve.';
+  $('t-mal').textContent = malo >= 0 ? 'Reparar la trama' : 'Dañar un byte';
+}
+$('t-canal').oninput = $('t-us').oninput = () => { malo = -1; trama(); };
+$('t-mal').onclick = () => { malo = malo >= 0 ? -1 : 4 + Math.floor(Math.random() * 4); trama(); };
+trama();
+
+/* ---------- IA ---------- */
+const M = [['HOLA', 148], ['SÍ', 125], ['COMER', 104], ['GRACIAS', 76], ['NO', 54], ['C', 243, 1], ['E', 105, 1], ['A', 104, 1], ['B', 91, 1], ['O', 77, 1]];
+$('graf').innerHTML = M.map(([n, v, l]) => `<div class="${l ? 'letra' : ''}"><span>${n}</span><span class="p"><i style="--w:${(v / 243 * 82).toFixed(1)}%"></i><b>${v}</b></span></div>`).join('');
+(() => { const cap = [[83, 13, 'entradas'], [128, 17, 'ReLU'], [64, 11, 'ReLU'], [10, 10, 'softmax']], X = [50, 190, 330, 470]; let L = '', N = '';
+  cap.forEach(([n, k, t], c) => { for (let i = 0; i < k; i++) { const y = 100 + (i - (k - 1) / 2) * Math.min(10.5, 170 / k); if (c < 3) { const k2 = cap[c + 1][1]; for (let j = (i * 3) % 2; j < k2; j += 3) L += `<line x1="${X[c]}" y1="${y}" x2="${X[c + 1]}" y2="${100 + (j - (k2 - 1) / 2) * Math.min(10.5, 170 / k2)}"/>`; } N += `<circle cx="${X[c]}" cy="${y}" r="3.6"/>`; } N += `<text x="${X[c]}" y="206" text-anchor="middle" font-size="14" font-weight="600">${n} ${t}</text>`; });
+  $('red').innerHTML = `<g stroke="#b892ff" stroke-width=".7" stroke-opacity=".6">${L}</g><g fill="#17111f" font-family="JetBrains Mono,monospace">${N}</g>`; })();
+
+/* ---------- costos ---------- */
+const C = [['16 servos EMAX ES3352 de la mano', 4362.58], ['PETG, baleros, tornillería y cable', 2324.18], ['2 servos Feetech y concentrador', 1125.71], ['4 servos de brazo', 959.95], ['Pololu Mini Maestro de 24 canales', 947.21], ['Baterías y alimentación', 626.32], ['Teensy 4.1', 508.51]];
+$('costos').innerHTML = C.map(([n, v]) => `<div><span>${n}</span><span class="p"><i style="--w:${(v / 4362.58 * 74).toFixed(2)}%"></i><b>$${v.toLocaleString('en-US', { minimumFractionDigits: 2 })}</b></span></div>`).join('');
+
+/* ---------- navegación: sección actual ---------- */
+const enl = [...document.querySelectorAll('.nav nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) enl.forEach(a => a.classList.toggle('aqui', a.hash === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+enl.forEach(a => { const s = document.querySelector(a.hash); if (s) io.observe(s); });
+})();
+</script>
+<script>
+{
+/* ---------- trofeo 3D: modelo o foto, zoom solo con el modelo activo ---------- */
+const mv = document.getElementById('trofeo3d'), foto = document.getElementById('trofeo-foto');
+const bts = [...document.querySelectorAll('.vista [data-v]')], ini = document.getElementById('t-inicio');
+const ORBITA = '-30deg 80deg auto';
+const ver = v => {
+  const tres = v === '3d';
+  mv.hidden = !tres; foto.hidden = tres; ini.hidden = !tres;
+  bts.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+};
+bts.forEach(b => b.addEventListener('click', () => ver(b.dataset.v)));
+ini.addEventListener('click', () => {
+  mv.cameraOrbit = ORBITA; mv.fieldOfView = 'auto';
+  if (mv.resetTurntableRotation) mv.resetTurntableRotation(0);
+});
+mv.addEventListener('focusin', () => mv.removeAttribute('disable-zoom'));
+mv.addEventListener('focusout', () => mv.setAttribute('disable-zoom', ''));
+mv.addEventListener('error', () => ver('foto'));
+mv.addEventListener('load', () => { mv.dataset.cargado = '1'; });
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) mv.removeAttribute('auto-rotate');
+/* Abierta con doble clic (file://) el navegador no deja leer el .glb ni el .hdr: se cargan desde un .js */
+if (location.protocol === 'file:') {
+  mv.removeAttribute('src');
+  mv.setAttribute('environment-image', 'neutral');
+  const blobDe = (b64, tipo) => {
+    const b = atob(b64 || ''), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type: tipo }));
+  };
+  const carga = (js, listo, falla) => {
+    const s = document.createElement('script');
+    s.src = js; s.onload = listo; s.onerror = falla;
+    document.body.appendChild(s);
+  };
+  /* luz de estudio; model-viewer reconoce el HDR por la terminación .hdr de la dirección */
+  carga('assets/estudio.hdr.js', () => mv.setAttribute('environment-image', blobDe(window.ESTUDIO_HDR_B64, 'image/vnd.radiance') + '#estudio.hdr'), () => {});
+  carga('assets/trofeo.glb.js', () => mv.setAttribute('src', blobDe(window.TROFEO_GLB_B64, 'model/gltf-binary')), () => ver('foto'));
+}
+setTimeout(() => { if (!customElements.get('model-viewer') || (!mv.getAttribute('src') && !mv.dataset.cargado)) ver('foto'); }, 12000);
+}
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+
+</body>
+</html>
