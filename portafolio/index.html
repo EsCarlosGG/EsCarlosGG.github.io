@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Garnica · Portafolio</title>
+<meta name="description" content="Portafolio de Carlos Gilberto Garnica Figueroa: Manus-Dexa (primer lugar nacional InnoBótica 2026), Plataforma de Predicción de Rendimiento Académico y Sistema de Control de Producción y Bonos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f0b16);--bg2:light-dark(#f4f0fa,#17111f);--ink:light-dark(#17111f,#f1ecf8);
+  --gris:light-dark(#5d5568,#b3a9c2);--linea:light-dark(#d9cfe8,#33284a);
+  --acento:light-dark(#5a1fb0,#b892ff);--chip:light-dark(#ece4f8,#251a36);
+  --negro:#0a0710;--morado:#5a1fb0;--lila:#b892ff;
+  --display:"Michroma","Arial Black",sans-serif;--texto:"Hanken Grotesk","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--texto);overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+ul{padding-left:1.15em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lila);outline-offset:3px}
+.w{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+.banda{padding-block:clamp(56px,8vw,104px)}
+.alt{background:var(--bg2)}
+.negra{background:var(--negro);color:#f1ecf8;--gris:#b3a9c2;--linea:#33284a;--acento:#b892ff;--chip:#1d1529;color-scheme:dark}
+.morada{background:var(--morado);color:#fff;--gris:#e2d6fb;--linea:#7b4bd0}
+.chaflan{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+
+/* navegación */
+nav.top{position:sticky;top:0;z-index:20;background:var(--negro);color:#f1ecf8;border-bottom:1px solid #2a2038}
+nav.top .w{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap}
+nav.top .marca{font-family:var(--display);font-size:14px;text-decoration:none;margin-right:auto;letter-spacing:.02em}
+nav.top .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.top .links a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:6px;color:#d9cfe8}
+nav.top .links a:hover{background:#1d1529;color:#fff}
+
+/* portada */
+.portada{padding-block:clamp(40px,6vw,80px) clamp(48px,6vw,88px)}
+.portada .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.portada .sobre{font-size:16px;color:var(--lila);font-weight:600;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,5.2vw,52px);line-height:1.08}
+.portada .lead{font-size:clamp(18px,2vw,21px);color:#d9cfe8;margin-top:22px;max-width:34em}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;font-weight:600;text-decoration:none;border:2px solid var(--lila);color:#fff;font-size:16px}
+.btn.lleno{background:var(--lila);color:var(--negro)}
+.btn:hover{background:#fff;border-color:#fff;color:var(--negro)}
+.foto-portada{position:relative}
+.foto-portada img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.foto-portada figcaption{font-size:14px;color:var(--gris);margin-top:10px}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2a2038;margin-top:clamp(40px,5vw,64px);border:1px solid #2a2038}
+.cifras div{background:var(--negro);padding:20px 22px}
+.cifras b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,2.4vw,28px);color:var(--lila);line-height:1.2}
+.cifras span{display:block;color:#d9cfe8;font-size:15px;margin-top:6px}
+
+/* índice de proyectos */
+.indice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.tarjeta{display:block;text-decoration:none;background:var(--bg);border:1px solid var(--linea)}
+.tarjeta img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.tarjeta div{padding:18px 20px 22px}
+.tarjeta h3{font-size:19px;line-height:1.3}
+.tarjeta p{color:var(--gris);font-size:15px;margin-top:6px}
+.tarjeta .rol{color:var(--acento);font-weight:600;font-size:14px;margin-top:10px}
+.tarjeta:hover{border-color:var(--acento)}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.6vw,40px);line-height:1.15;text-wrap:balance}
+.intro{color:var(--gris);font-size:18px;max-width:44em;margin-top:12px}
+
+/* proyecto */
+.cabeza{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.cabeza .sub{font-size:clamp(18px,2vw,21px);color:var(--gris);margin-top:10px;max-width:38em}
+.ext{font-weight:600;color:var(--acento);text-decoration:none;font-size:16px;white-space:nowrap}
+.ext:hover{text-decoration:underline}
+dl.meta{display:flex;flex-wrap:wrap;gap:10px 0;margin-top:26px;border-block:1px solid var(--linea);padding-block:14px}
+dl.meta div{padding-right:28px;margin-right:28px;border-right:1px solid var(--linea)}
+dl.meta div:last-child{border:0;margin:0;padding:0}
+dl.meta dt{font-size:13px;color:var(--gris)}
+dl.meta dd{font-weight:600;font-size:16px}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,4vw,56px);margin-top:36px;align-items:start}
+.texto h3{font-size:18px;margin:28px 0 8px}
+.texto h3:first-child{margin-top:0}
+.texto li{margin-bottom:6px}
+.texto p{max-width:40em}
+.resultados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.resultados div{border-left:3px solid var(--acento);padding:4px 0 4px 14px}
+.resultados b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(18px,2vw,23px);line-height:1.25}
+.resultados span{font-size:15px;color:var(--gris)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.chips li{background:var(--chip);font-size:14px;padding:4px 10px;margin:0}
+blockquote{margin:0;border-left:3px solid var(--acento);padding:2px 0 2px 16px;font-size:17px}
+.nota{font-size:14px;color:var(--gris);margin-top:14px}
+
+/* galería */
+.galeria{position:sticky;top:76px}
+.marco{background:#1b1424;padding:28px 0 0}
+.marco{position:relative}
+.marco::before{content:"";position:absolute;top:10px;left:14px;width:42px;height:9px;background:radial-gradient(circle,#ff6b6b 3.5px,transparent 4px) 0 0/14px 9px repeat-x}
+.principal{display:block;width:100%;padding:0;border:0;background:#0f0b16;cursor:zoom-in}
+.principal img{width:100%;aspect-ratio:16/10;object-fit:contain}
+.galeria figcaption{font-size:15px;color:var(--gris);margin-top:10px;min-height:3em}
+.minis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.minis button{padding:0;border:2px solid transparent;background:var(--bg2);cursor:pointer;min-height:44px}
+.minis button[aria-current=true]{border-color:var(--acento)}
+.minis img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+
+/* cómo trabajo */
+.forma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px}
+.forma h3{font-size:19px;line-height:1.3}
+.forma p{color:var(--gris);margin-top:8px;font-size:16px}
+.morada .forma p{color:#efe7ff}
+
+/* certificados y contacto */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.lista{list-style:none;padding:0;margin-top:24px}
+.lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--linea)}
+.lista li span{color:var(--gris);font-size:15px}
+.lista li em{font-style:normal;color:var(--gris);font-size:15px;white-space:nowrap}
+.contacto a{color:var(--acento);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.contacto a:hover{text-decoration:underline}
+footer{padding-block:28px;font-size:14px;color:#b3a9c2}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1600px);width:100%}
+dialog::backdrop{background:rgba(10,7,16,.92)}
+dialog img{width:100%;height:auto;max-height:84vh;object-fit:contain}
+dialog .barra{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#f1ecf8;margin-top:10px}
+dialog button{min-height:44px;min-width:44px;padding:0 16px;background:#1d1529;color:#fff;border:1px solid #33284a;font:600 15px var(--texto);cursor:pointer}
+
+@media (max-width:980px){
+  .portada .grid,.cuerpo,.dos{grid-template-columns:minmax(0,1fr)}
+  .galeria{position:static;order:-1}
+  .forma{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .indice{grid-template-columns:minmax(0,1fr)}
+  .tarjeta{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr)}
+  .tarjeta img{height:100%}
+}
+@media (max-width:640px){
+  .cifras,.forma,.resultados{grid-template-columns:minmax(0,1fr)}
+  .tarjeta{display:block}
+  .minis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cabeza{grid-template-columns:minmax(0,1fr)}
+  dl.meta div{border:0;margin-right:20px;padding-right:0}
+  nav.top .marca{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Secciones">
+  <div class="w">
+    <a class="marca" href="#inicio">Carlos Garnica</a>
+    <div class="links">
+      <a href="#manus-dexa">Manus-Dexa</a>
+      <a href="#rendimiento">Rendimiento Académico</a>
+      <a href="#stewart">Stewart</a>
+      <a href="#como-trabajo">Cómo trabajo</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </div>
+</nav>
+
+<header id="inicio" class="negra portada">
+  <div class="w">
+    <div class="grid">
+      <div>
+        <p class="sobre">Ingeniería en Sistemas Computacionales · ITS Cananea (TecNM)</p>
+        <h1>Carlos Gilberto Garnica Figueroa</h1>
+        <p class="lead">Llevo proyectos de la idea a algo que otras personas usan: un robot que ganó a nivel nacional, una plataforma con machine learning en la nube y un sistema que una planta usa todos los días.</p>
+        <div class="botones">
+          <a class="btn lleno" href="#proyectos">Ver proyectos</a>
+          <a class="btn" href="#contacto">Contacto</a>
+        </div>
+      </div>
+      <figure class="foto-portada">
+        <img class="chaflan" src="assets/md-ceremonia.jpg" alt="Carlos levanta el trofeo de primer lugar en la Cumbre Nacional InnovaTecNM 2026 en Puebla" width="1600" height="1066">
+        <figcaption>Premiación de InnoBótica 2026, Cumbre Nacional InnovaTecNM, Puebla.</figcaption>
+      </figure>
+    </div>
+    <div class="cifras">
+      <div><b>1.er lugar nacional</b><span>InnoBótica 2026, Exhibición de Robótica Bioinspirada, nivel licenciatura</span></div>
+      <div><b>30+ operadores</b><span>usan a diario el sistema de producción y bonos que co-lideré</span></div>
+      <div><b>En AWS</b><span>plataforma con machine learning para detectar alumnos en riesgo</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="proyectos" class="banda alt">
+  <div class="w">
+    <h2>Tres proyectos de 2026</h2>
+    <p class="intro">Fue un año de muchos proyectos. Aquí están los más pesados, con lo que hice en cada uno y evidencia de cómo funcionan.</p>
+    <div class="indice">
+      <a class="tarjeta" href="#manus-dexa"><img src="assets/md-sistema.jpg" alt="" loading="lazy"><div><h3>Manus-Dexa</h3><p>Mano y brazo robóticos que copian tu mano con una sola webcam.</p><p class="rol">Líder del proyecto · Primer lugar nacional</p></div></a>
+      <a class="tarjeta" href="#rendimiento"><img src="assets/rend-detalle.jpg" alt="" loading="lazy"><div><h3>Predicción de Rendimiento Académico</h3><p>Detecta a tiempo a los alumnos en riesgo de reprobar.</p><p class="rol">Idea y liderazgo · Backend · AWS</p></div></a>
+      <a class="tarjeta" href="#stewart"><img src="assets/stewart-dashboard.jpg" alt="" loading="lazy"><div><h3>Control de Producción y Bonos</h3><p>Producción por operador y cálculo automático de bonos.</p><p class="rol">Co-líder · Full-stack · En uso diario</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section id="manus-dexa" class="banda">
+  <div class="w">
+    <div class="cabeza">
+      <div>
+        <h2>Manus-Dexa</h2>
+        <p class="sub">Mano y brazo robóticos teleoperados por visión: copian los movimientos de tu mano en tiempo real con una sola webcam.</p>
+      </div>
+      <a class="ext" href="https://escarlosgg.github.io/">Página completa del robot →</a>
+    </div>
+    <dl class="meta">
+      <div><dt>Cuándo</dt><dd>Feb – Nov 2026</dd></div>
+      <div><dt>Mi rol</dt><dd>Líder del proyecto</dd></div>
+      <div><dt>Equipo</dt><dd>Cinco personas</dd></div>
+      <div><dt>Resultado</dt><dd>1.er lugar nacional, InnoBótica 2026</dd></div>
+    </dl>
+    <div class="cuerpo">
+      <div class="texto">
+        <h3>Para qué</h3>
+        <p>Para manipular algo peligroso sin tener que estar ahí, para comunicarse en Lengua de Señas Mexicana y para que un estudiante pueda aprender robótica sin un laboratorio de miles de dólares.</p>
+        <h3>Lo que hice</h3>
+        <ul>
+          <li>Planeé el proyecto completo, dirigí al equipo y definí la arquitectura y los componentes de control (Teensy 4.1 y Pololu Maestro).</li>
+          <li>Diseñé el brazo de 4 articulaciones y planeé las modificaciones de la mano, que parte del diseño abierto DexHand.</li>
+          <li>Desarrollé, con asistencia de IA, el software de visión y control en Python, la interfaz del operador y el firmware en C++ con un protocolo binario con CRC-8.</li>
+        </ul>
+        <h3>Resultados</h3>
+        <div class="resultados">
+          <div><b>22 servos</b><span>unos 20 grados de libertad con una sola cámara</span></div>
+          <div><b>25.2 → 13.6 ms</b><span>de la cámara al comando, después de optimizar</span></div>
+          <div><b>10 señas de LSM</b><span>red neuronal propia, 99.5 % en validación (datos de una sola persona)</span></div>
+          <div><b>~577 USD</b><span>en materiales</span></div>
+        </div>
+        <h3>Lo que aprendí</h3>
+        <blockquote>Casi nunca falla lo que uno espera. La muñeca solo giraba hacia un lado por el orden en que el programa le mandaba los bytes al servo, y los dedos se atoraban porque un resorte sobresalía un milímetro de su canal. Cada falla me obligó a entender una parte distinta del robot.</blockquote>
+        <h3>Con qué</h3>
+        <ul class="chips"><li>Python</li><li>C++</li><li>MediaPipe</li><li>OpenCV</li><li>TensorFlow/Keras</li><li>Teensy 4.1</li><li>Feetech SCS</li><li>SolidWorks</li><li>Impresión 3D</li></ul>
+        <p class="nota">La mano parte de <a href="https://github.com/TheRobotStudio/V1.0-Dexhand">DexHand, de The Robot Studio</a>, con licencia CC BY-NC-SA 4.0.</p>
+      </div>
+      <div class="galeria" data-g="manus"></div>
+    </div>
+  </div>
+</section>
+
+<section id="rendimiento" class="banda alt">
+  <div class="w">
+    <div class="cabeza">
+      <div>
+        <h2>Predicción de Rendimiento Académico</h2>
+        <p class="sub">Un sistema web para el ITS Cananea que calcula qué tan probable es que un alumno repruebe y avisa a tiempo para que tutores y docentes actúen.</p>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Cuándo</dt><dd>2026</dd></div>
+      <div><dt>Mi rol</dt><dd>Líder la primera mitad, después co-líder · Backend</dd></div>
+      <div><dt>Para</dt><dd>TecNM / ITS Cananea</dd></div>
+      <div><dt>Estado</dt><dd>Desplegada en AWS</dd></div>
+    </dl>
+    <div class="cuerpo">
+      <div class="texto">
+        <h3>Lo que hice</h3>
+        <ul>
+          <li>La idea y la planeación fueron mías, igual que la propuesta de entrenar un modelo de machine learning con calificaciones reales: unos 930 alumnos y 5,300 registros.</li>
+          <li>Lideré al equipo durante la primera mitad del proyecto y después seguí como co-líder.</li>
+          <li>Participé en el desarrollo del backend con Django REST.</li>
+        </ul>
+        <h3>Cómo funciona</h3>
+        <ul>
+          <li>Un Random Forest calibrado de 300 árboles usa 19 variables por alumno: promedio, tendencia, dificultad de las materias e historial.</li>
+          <li>Las materias que siguen en curso no cuentan como reprobadas hasta que se cierran.</li>
+          <li>Cada vez que se guarda una calificación se recalculan la predicción y la alerta del alumno.</li>
+          <li>Cada docente ve solo a sus alumnos. El acceso usa JWT con renovación y lista negra, y hay límite de intentos de inicio de sesión.</li>
+          <li>Importa calificaciones desde Excel (detecta si vienen en escala de 0 a 10 o de 0 a 100) y exporta reportes en PDF, Excel y CSV.</li>
+        </ul>
+        <h3>Resultados</h3>
+        <div class="resultados">
+          <div><b>AWS EC2</b><span>en producción con Docker, Nginx y Gunicorn</span></div>
+          <div><b>Presentada</b><span>a la dirección y a docentes del ITS Cananea</span></div>
+        </div>
+        <h3>Con qué</h3>
+        <ul class="chips"><li>Django REST</li><li>Vue 3</li><li>MySQL</li><li>scikit-learn</li><li>pandas</li><li>Docker</li><li>Nginx</li><li>Gunicorn</li><li>JWT</li><li>AWS EC2</li></ul>
+        <p class="nota">Las capturas son de una copia local con 64 alumnos inventados. Los datos reales de los alumnos no se publican.</p>
+      </div>
+      <div class="galeria" data-g="rendimiento"></div>
+    </div>
+  </div>
+</section>
+
+<section id="stewart" class="banda">
+  <div class="w">
+    <div class="cabeza">
+      <div>
+        <h2>Control de Producción y Bonos</h2>
+        <p class="sub">Para Stewart Connector, una planta de ensamble de cables en Cananea. Los bonos de los operadores se calculaban a mano; ahora el sistema registra la producción y los calcula solo.</p>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Cuándo</dt><dd>2026</dd></div>
+      <div><dt>Mi rol</dt><dd>Co-líder y desarrollador full-stack</dd></div>
+      <div><dt>Equipo</dt><dd>Dos personas</dd></div>
+      <div><dt>Estado</dt><dd>En uso diario</dd></div>
+    </dl>
+    <div class="cuerpo">
+      <div class="texto">
+        <h3>Lo que hice</h3>
+        <ul>
+          <li>Co-lideré el diseño y la entrega junto con la otra persona del equipo; los dos éramos líderes.</li>
+          <li>Desarrollamos el backend en Django REST y el frontend en Vue 3, con MySQL y Docker.</li>
+        </ul>
+        <h3>Cómo funciona</h3>
+        <ul>
+          <li>Órdenes de trabajo con su meta, avance y estatus.</li>
+          <li>Registro de producción por operador, con folio consecutivo en cada orden.</li>
+          <li>Bono por escalones: proporcional al siguiente escalón y con tope en el punto de equilibrio de cada serie.</li>
+          <li>Reportes detallado y semanal con exportación a Excel, y una bitácora que registra cada acción.</li>
+          <li>Roles (administrador, jefe de área, ingeniería), carga desde Excel, modo oscuro, manual de usuario integrado y versión de escritorio con Electron.</li>
+        </ul>
+        <h3>Resultados</h3>
+        <div class="resultados">
+          <div><b>30+ operadores</b><span>de ensamble de cables lo usan a diario</span></div>
+          <div><b>~80 % menos</b><span>tiempo para procesar los bonos, sin errores de cálculo</span></div>
+        </div>
+        <h3>Con qué</h3>
+        <ul class="chips"><li>Django REST</li><li>Vue 3</li><li>MySQL</li><li>Docker</li><li>Nginx</li><li>Electron</li><li>openpyxl</li><li>GitHub Actions</li></ul>
+        <p class="nota">Las capturas son de una copia local con operadores, series y montos inventados. No muestran información interna de la empresa.</p>
+      </div>
+      <div class="galeria" data-g="stewart"></div>
+    </div>
+  </div>
+</section>
+
+<section id="como-trabajo" class="banda morada">
+  <div class="w">
+    <h2>Cómo trabajo</h2>
+    <div class="forma">
+      <div><h3>De la idea a algo en uso</h3><p>En los tres proyectos estuve desde la idea o la planeación hasta que otras personas los usaron o los evaluaron.</p></div>
+      <div><h3>Liderar y co-liderar</h3><p>Este año lideré o co-lideré varios proyectos a la vez. Aprendí muchísimo de cada uno, de los que salieron bien y de los que no.</p></div>
+      <div><h3>IA como herramienta</h3><p>Programo con asistencia de IA y reviso lo que se genera con pruebas, mediciones y pruebas en el hardware real.</p></div>
+      <div><h3>Pruebas y documentación</h3><p>318 pruebas automatizadas en Manus-Dexa, pruebas de API en el sistema de producción, manuales de usuario y una página técnica del robot.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="banda">
+  <div class="w dos">
+    <div>
+      <h2>Certificados</h2>
+      <ul class="lista">
+        <li><div><b>CCNA: Redes Empresariales, Seguridad y Automatización</b><br><span>Curso de Cisco Networking Academy</span></div><em>Dic 2026</em></li>
+        <li><div><b>CCNA: Fundamentos de Conmutación, Enrutamiento y Redes Inalámbricas</b><br><span>Curso de Cisco Networking Academy</span></div><em>Jun 2026</em></li>
+        <li><div><b>Inglés B1 (EF SET 48/100)</b><br><span><a href="https://cert.efset.org/WCNBMB">Verificar en cert.efset.org</a></span></div><em>Abr 2026</em></li>
+      </ul>
+    </div>
+    <div class="contacto">
+      <h2>Contacto</h2>
+      <ul class="lista">
+        <li><div><b>Correo</b><br><a href="mailto:carlosgarnicafi@gmail.com">carlosgarnicafi@gmail.com</a></div></li>
+        <li><div><b>Correo institucional</b><br><a href="mailto:carlos.garnicafigueroa@cananea.tecnm.mx">carlos.garnicafigueroa@cananea.tecnm.mx</a></div></li>
+        <li><div><b>GitHub</b><br><a href="https://github.com/EsCarlosGG">github.com/EsCarlosGG</a></div></li>
+        <li><div><b>LinkedIn</b><br><a href="https://www.linkedin.com/in/carlos-gilberto-garnica-figueroa-b7914b345">linkedin.com/in/carlos-gilberto-garnica-figueroa-b7914b345</a></div></li>
+      </ul>
+      <p class="nota">Cananea, Sonora, México. Si quieres mi CV, escríbeme.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="negra"><div class="w">Carlos Gilberto Garnica Figueroa · 2026</div></footer>
+
+<dialog id="visor" aria-label="Imagen ampliada">
+  <img id="visor-img" alt="">
+  <div class="barra">
+    <button type="button" id="ant" aria-label="Anterior">←</button>
+    <span id="visor-txt"></span>
+    <span><button type="button" id="sig" aria-label="Siguiente">→</button> <button type="button" id="cerrar">Cerrar</button></span>
+  </div>
+</dialog>
+
+<script>
+{
+  const G = {
+    manus: [
+      ['md-ceremonia.jpg', 'Premiación del primer lugar nacional en la Cumbre Nacional InnovaTecNM 2026, Puebla.'],
+      ['md-sistema.jpg', 'El robot en el laboratorio, con la interfaz del operador en la laptop.'],
+      ['md-agarre.jpg', 'Agarre de una botella con la mano teleoperada.'],
+      ['md-hud1.jpg', 'Interfaz del operador: gemelo digital del brazo y control de cada articulación.'],
+      ['md-senas.jpg', 'Modo de señas: reconocimiento de Lengua de Señas Mexicana en vivo.'],
+      ['md-trofeo.jpg', 'Trofeo de primer lugar, InnoBótica, nivel licenciatura.']
+    ],
+    rendimiento: [
+      ['rend-detalle.jpg', 'Ficha de un alumno: probabilidad de reprobar, factores que más pesan y evolución entre periodos.'],
+      ['rend-predicciones.jpg', 'Predicciones de todo el grupo, con probabilidad de reprobar y de aprobar.'],
+      ['rend-alertas.jpg', 'Alertas que el sistema genera solo cuando el riesgo es medio o alto.'],
+      ['rend-calificaciones.jpg', 'Calificaciones por unidad; las materias en curso no cuentan como reprobadas.'],
+      ['rend-importar.jpg', 'Importación masiva de calificaciones desde Excel.'],
+      ['rend-login.jpg', 'Inicio de sesión de la plataforma.']
+    ],
+    stewart: [
+      ['stewart-dashboard.jpg', 'Panel principal: órdenes activas, producción del día y accesos rápidos.'],
+      ['stewart-reportes.jpg', 'Reporte de bonos ganados por operador, con exportación a Excel.'],
+      ['stewart-ordenes.jpg', 'Órdenes de trabajo con su avance contra la meta y su estatus.'],
+      ['stewart-series.jpg', 'Series de bono con sus escalones y punto de equilibrio.'],
+      ['stewart-auditoria.jpg', 'Bitácora de auditoría: quién hizo qué y cuándo.'],
+      ['stewart-oscuro.jpg', 'El mismo panel en modo oscuro.']
+    ]
+  };
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const visor = document.getElementById('visor'), vImg = document.getElementById('visor-img'), vTxt = document.getElementById('visor-txt');
+  let lista = [], pos = 0;
+  const mostrar = i => {
+    pos = (i + lista.length) % lista.length;
+    vImg.src = 'assets/' + lista[pos][0]; vImg.alt = lista[pos][1]; vTxt.textContent = lista[pos][1];
+  };
+  document.querySelectorAll('.galeria').forEach(g => {
+    const fotos = G[g.dataset.g];
+    g.innerHTML = '<figure><div class="marco chaflan"><button type="button" class="principal" aria-label="Ampliar imagen">' +
+      '<img src="assets/' + fotos[0][0] + '" alt="' + esc(fotos[0][1]) + '"></button></div>' +
+      '<figcaption>' + esc(fotos[0][1]) + '</figcaption></figure>' +
+      '<div class="minis">' + fotos.map((f, i) =>
+        '<button type="button" data-i="' + i + '" aria-label="' + esc(f[1]) + '"' + (i ? '' : ' aria-current="true"') + '>' +
+        '<img src="assets/' + f[0] + '" alt="" loading="lazy"></button>').join('') + '</div>';
+    const img = g.querySelector('.principal img'), cap = g.querySelector('figcaption');
+    let actual = 0;
+    g.querySelectorAll('.minis button').forEach(b => b.addEventListener('click', () => {
+      actual = +b.dataset.i;
+      img.src = 'assets/' + fotos[actual][0]; img.alt = fotos[actual][1]; cap.textContent = fotos[actual][1];
+      g.querySelectorAll('.minis button').forEach(x => x.setAttribute('aria-current', x === b));
+    }));
+    g.querySelector('.principal').addEventListener('click', () => {
+      lista = fotos; mostrar(actual);
+      if (visor.showModal) visor.showModal();
+    });
+  });
+  document.getElementById('ant').addEventListener('click', () => mostrar(pos - 1));
+  document.getElementById('sig').addEventListener('click', () => mostrar(pos + 1));
+  document.getElementById('cerrar').addEventListener('click', () => visor.close());
+  visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+  visor.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') mostrar(pos - 1);
+    if (e.key === 'ArrowRight') mostrar(pos + 1);
+  });
+}
+</script>
+</body>
+</html>
